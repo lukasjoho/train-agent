@@ -22,19 +22,32 @@ while (true) {
   });
   console.log("Model Response:", response);
   const output = response.output;
-  for (const item of output) {
-    if (item.type === "function_call") {
-      const result = await callFunction(item.name, JSON.parse(item.arguments));
-      console.log("Tool Result:", result);
-      messages.push({
-        type: "function_call_output",
-        call_id: item.call_id,
-        output: JSON.stringify(result),
-      });
+
+  messages.push(...output);
+
+  const hasToolCalls = output.some((item) => item.type === "function_call");
+  if (hasToolCalls) {
+    for (const item of output) {
+      if (item.type === "function_call") {
+        // Then execute the function
+        const result = await callFunction(
+          item.name,
+          JSON.parse(item.arguments)
+        );
+        console.log("Tool Result:", result);
+
+        // Finally, add the function_call_output
+        messages.push({
+          type: "function_call_output",
+          call_id: item.call_id,
+          output: JSON.stringify(result),
+        });
+      }
     }
+  } else {
+    console.log("Model final response:", response.output_text);
+    break;
   }
-  console.log("Model response:", response);
-  break;
 }
 
 async function callFunction(name: string, args: any) {
