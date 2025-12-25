@@ -4,12 +4,14 @@
   "type": "module",
   "private": true,
   "devDependencies": {
-    "@types/bun": "latest"
+    "@types/bun": "latest",
+    "@types/hafas-client": "^6.3.0"
   },
   "peerDependencies": {
     "typescript": "^5"
   },
   "dependencies": {
+    "db-vendo-client": "^6.10.7",
     "hono": "^4.11.1",
     "openai": "^6.15.0"
   }
